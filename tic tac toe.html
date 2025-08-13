@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tic Tac Toe Keren</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #6a11cb, #2575fc);
+    color: white;
+    text-align: center;
+    padding: 20px;
+  }
+  h1 {
+    margin-bottom: 10px;
+    text-shadow: 2px 2px 5px rgba(0,0,0,0.5);
+  }
+  .board {
+    display: grid;
+    grid-template-columns: repeat(3, 100px);
+    grid-template-rows: repeat(3, 100px);
+    gap: 8px;
+    justify-content: center;
+    margin: 20px auto;
+  }
+  .cell {
+    background: rgba(255,255,255,0.1);
+    border-radius: 10px;
+    font-size: 2.5em;
+    font-weight: bold;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background 0.3s, transform 0.1s;
+  }
+  .cell:hover {
+    background: rgba(255,255,255,0.2);
+    transform: scale(1.05);
+  }
+  .cell.taken {
+    cursor: not-allowed;
+  }
+  .x { color: #00ffff; }
+  .o { color: #ff6b81; }
+  .winner {
+    background: rgba(255,255,0,0.3) !important;
+    animation: blink 0.5s infinite alternate;
+  }
+  @keyframes blink {
+    from { background: rgba(255,255,0,0.3); }
+    to { background: rgba(255,255,0,0.6); }
+  }
+  #status {
+    font-size: 1.2em;
+    margin-top: 10px;
+    font-weight: bold;
+    text-shadow: 1px 1px 3px rgba(0,0,0,0.5);
+  }
+  button {
+    margin-top: 15px;
+    padding: 8px 16px;
+    font-size: 1em;
+    border: none;
+    border-radius: 5px;
+    background: white;
+    color: #2575fc;
+    cursor: pointer;
+    transition: background 0.3s;
+  }
+  button:hover {
+    background: #ddd;
+  }
+</style>
+</head>
+<body>
+
+<h1>Tic Tac Toe</h1>
+<div id="status">Giliran: Pemain X</div>
+<div class="board" id="board"></div>
+<button id="reset">Mulai Ulang</button>
+
+<script>
+  const boardEl = document.getElementById("board");
+  const statusEl = document.getElementById("status");
+  const resetBtn = document.getElementById("reset");
+
+  let board = Array(9).fill("");
+  let currentPlayer = "X";
+  let gameOver = false;
+
+  const winPatterns = [
+    [0,1,2], [3,4,5], [6,7,8],
+    [0,3,6], [1,4,7], [2,5,8],
+    [0,4,8], [2,4,6]
+  ];
+
+  function createBoard() {
+    boardEl.innerHTML = "";
+    board.forEach((cell, index) => {
+      const cellEl = document.createElement("div");
+      cellEl.classList.add("cell");
+      cellEl.dataset.index = index;
+      cellEl.textContent = cell;
+      if (cell === "X") cellEl.classList.add("x", "taken");
+      if (cell === "O") cellEl.classList.add("o", "taken");
+      cellEl.addEventListener("click", handleMove);
+      boardEl.appendChild(cellEl);
+    });
+  }
+
+  function handleMove(e) {
+    const index = e.target.dataset.index;
+    if (board[index] !== "" || gameOver) return;
+
+    board[index] = currentPlayer;
+    e.target.textContent = currentPlayer;
+    e.target.classList.add(currentPlayer.toLowerCase(), "taken");
+
+    const winnerPattern = checkWinner(currentPlayer);
+    if (winnerPattern) {
+      highlightWinner(winnerPattern);
+      statusEl.textContent = `🎉 Pemain ${currentPlayer} menang! 🎉`;
+      gameOver = true;
+      return;
+    }
+
+    if (board.every(cell => cell !== "")) {
+      statusEl.textContent = "🤝 Hasil seri!";
+      gameOver = true;
+      return;
+    }
+
+    currentPlayer = currentPlayer === "X" ? "O" : "X";
+    statusEl.textContent = `Giliran: Pemain ${currentPlayer}`;
+  }
+
+  function checkWinner(player) {
+    for (const pattern of winPatterns) {
+      if (pattern.every(index => board[index] === player)) {
+        return pattern;
+      }
+    }
+    return null;
+  }
+
+  function highlightWinner(pattern) {
+    const cells = document.querySelectorAll(".cell");
+    pattern.forEach(index => {
+      cells[index].classList.add("winner");
+    });
+  }
+
+  resetBtn.addEventListener("click", () => {
+    board = Array(9).fill("");
+    currentPlayer = "X";
+    gameOver = false;
+    statusEl.textContent = "Giliran: Pemain X";
+    createBoard();
+  });
+
+  createBoard();
+</script>
+
+</body>
+</html>
